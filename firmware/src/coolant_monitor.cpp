@@ -23,13 +23,21 @@ Adafruit_SSD1306 display_2(128, 64, &Wire1, OLED_RESET);
 IntervalTimer buzzerTimer;
 
 // Values to cache the current reading in memory
-float current_oil_temp;
-float current_oil_psi;
+//float current_oil_temp;
+//float current_oil_psi;
+float shown_oil_temp;
+float shown_oil_psi;
 bool oil_thermistor_reference_mode_high = true;
-float current_coolant_temp;
+//float current_coolant_temp;
 //float current_coolant_psi;
-float current_supply_voltage;
+float shown_coolant_temp;
+float shown_coolant_psi;
+//float current_supply_voltage;
+float shown_supply_voltage;
 bool cool_thermistor_reference_mode_high = true;
+
+float shown_warn_1;
+float shown_warn_2;
 
 // General booleans we can check to see what's going on
 bool temperatureUnitIsFahrenheit = false;
@@ -82,11 +90,11 @@ float readVoltage(uint8_t pin)
 // Invalidate the display value so the next reading will force the display to be redrawn
 void forceDisplayRefresh()
 {
-    current_oil_psi = __FLT_MIN__;
-    current_oil_temp = __FLT_MIN__;
-    current_coolant_temp = __FLT_MIN__;
-    current_supply_voltage = __FLT_MIN__;
-}
+    //current_oil_psi = __FLT_MIN__;
+    //current_oil_temp = __FLT_MIN__;
+    //current_coolant_temp = __FLT_MIN__;
+    //current_supply_voltage = __FLT_MIN__;
+    shown_oil_psi = shown_oil_temp = shown_coolant_temp = shown_supply_voltage = __FLT_MIN__;
 
 // Draw an icon using specified display object
 // display: An instance reference of the Adafruit_SSD1306 class
@@ -458,7 +466,7 @@ void updateOilTemp(Adafruit_SSD1306 &display, float temperature)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
     in_alert = false;
-    current_oil_temp = temperature;
+    //current_oil_temp = temperature;
 
     // Print the coolant value and the icon according to the desired units
     display.setCursor(TEXT_POS_X, TEXT_POS_Y + 24);
@@ -494,7 +502,7 @@ void updateOilPsi(Adafruit_SSD1306 &display, float psi)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
     in_alert = false;
-    current_oil_psi = psi;
+    //current_oil_psi = psi;
 
     drawIcon(display, Icon::oil_pressure_icon, 0, 7 + DISPLAY_HALF_TWO);
 
@@ -554,7 +562,7 @@ void updateCoolantTemp(Adafruit_SSD1306 &display, float temperature)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
     in_alert = false;
-    current_coolant_temp = temperature;
+    //current_coolant_temp = temperature;
 
     // Print the coolant value and the icon according to the desired units
     display.setCursor(TEXT_POS_X, TEXT_POS_Y + 24);
@@ -612,7 +620,7 @@ void updateSupplyVoltage(Adafruit_SSD1306 &display, float voltage)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
     in_alert = false;
-    current_supply_voltage = voltage;
+    //current_supply_voltage = voltage;
 
     drawIcon(display, Icon::voltage_icon, 6, 3 + DISPLAY_HALF_TWO);
 
@@ -799,11 +807,24 @@ void loop()
         }
     } else {
         if (err == ENOERR && err2 == ENOERR) {
-            if (oil_psi != current_oil_psi || oil_temp != current_oil_temp) {
+            /*if (oil_psi != current_oil_psi || oil_temp != current_oil_temp) {
                 display_1.clearDisplay();
                 updateOilTemp(display_1, oil_temp);
                 updateOilPsi(display_1, oil_psi);
                 display_1.display();
+            }*/
+            uint8_t warn_1 = (oil_temp >= OIL_TEMP_WARNING_CELSIUS) | ((oil_psi <= OIL_PSI_WARNING_LOW || oil_psi >= OIL_PSI_WARNING_HIGH) << 1);
+            oil_temp = shownTemp(oil_temp);
+            oil_psi = shownOilPsi(oil_psi);
+
+            if (oil_temp != shown_oil_temp || oil_psi != shown_oil_psi || warn_1 != shown_warn_1) {
+                display_1.clearDisplay();
+                updateOilTemp(display_1, oil_temp);
+                updateOilPsi(display_1, oil_psi);
+                display_1.display();
+                shown_oil_temp = oil_temp;
+                shown_oil_psi = oil_psi;
+                shown_warn_1 = warn_1;
             }
         } else if (err != ENOERR) {
             display_1.clearDisplay();
@@ -847,11 +868,24 @@ void loop()
         }
     } else {
         if (err == ENOERR && err2 == ENOERR) {
-            if (coolant_temp != current_coolant_temp) {
+            /*if (coolant_temp != current_coolant_temp) {
                 display_2.clearDisplay();
                 updateCoolantTemp(display_2, coolant_temp);
                 updateSupplyVoltage(display_2, supply_voltage);
                 display_2.display();
+            }*/
+            uint8_t warn_2 = (coolant_temp >= COOLANT_TEMP_WARNING_CELSIUS) | ((supply_voltage < BATTERY_VOLTAGE_LOW_WARNING || supply_voltage > BATTERY_VOLTAGE_HIGH_WARNING) << 1);
+            coolant_temp = shownTemp(coolant_temp);
+            supply_voltage = shownVolts(supply_voltage);
+
+            if (coolant_temp != shown_coolant_temp || supply_voltage != shown_supply_voltage || warn_2 != shown_warn_2) {
+                display_2.clearDisplay();
+                updateCoolantTemp(display_2, coolant_temp);
+                updateSupplyVoltage(display_2, supply_voltage);
+                display_2.display();
+                shown_coolant_temp = coolant_temp;
+                shown_supply_voltage = supply_voltage;
+                shown_warn_2 = warn_2;
             }
         } else if (err != ENOERR) {
             display_2.clearDisplay();
