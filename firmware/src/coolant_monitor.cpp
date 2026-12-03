@@ -44,7 +44,9 @@ bool pressureUnitIsBar = false;
 bool currentDaylight = true;
 bool lidClosed = false;
 
+#if USE_BUZZER_ALERT || ENABLE_WARNING_LEDS
 bool in_alert = false; 
+#endif
 #if USE_BUZZER_ALERT
 bool buzzer_currently_playing = false;
 #endif
@@ -468,7 +470,9 @@ void handleBuzzer()
 void updateOilTemp(Adafruit_SSD1306 &display, float temperature)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
+    #if USE_BUZZER_ALERT || ENABLE_WARNING_LEDS
     in_alert = false;
+    #endif
 
     // Print the coolant value and the icon according to the desired units
     display.setCursor(TEXT_POS_X, TEXT_POS_Y + 24);
@@ -503,7 +507,9 @@ void updateOilTemp(Adafruit_SSD1306 &display, float temperature)
 void updateOilPsi(Adafruit_SSD1306 &display, float psi)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
+    #if USE_BUZZER_ALERT || ENABLE_WARNING_LEDS
     in_alert = false;
+    #endif
 
     drawIcon(display, Icon::oil_pressure_icon, 0, 7 + DISPLAY_HALF_TWO);
 
@@ -562,7 +568,9 @@ void updateOilPsi(Adafruit_SSD1306 &display, float psi)
 void updateCoolantTemp(Adafruit_SSD1306 &display, float temperature)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
+    #if USE_BUZZER_ALERT || ENABLE_WARNING_LEDS
     in_alert = false;
+    #endif
 
     // Print the coolant value and the icon according to the desired units
     display.setCursor(TEXT_POS_X, TEXT_POS_Y + 24);
@@ -617,7 +625,9 @@ void updateCoolantPsi(Adafruit_SSD1306 &display, float psi)
 void updateSupplyVoltage(Adafruit_SSD1306 &display, float voltage)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
+    #if USE_BUZZER_ALERT || ENABLE_WARNING_LEDS
     in_alert = false;
+    #endif
 
     drawIcon(display, Icon::voltage_icon, 6, 3 + DISPLAY_HALF_TWO);
 
