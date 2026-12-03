@@ -31,13 +31,13 @@ bool oil_thermistor_reference_mode_high = true;
 //float current_coolant_temp;
 //float current_coolant_psi;
 float shown_coolant_temp;
-float shown_coolant_psi;
+//float shown_coolant_psi;
 //float current_supply_voltage;
 float shown_supply_voltage;
 bool cool_thermistor_reference_mode_high = true;
 
-float shown_warn_1;
-float shown_warn_2;
+uint8_t shown_warn_1;
+uint8_t shown_warn_2;
 
 // General booleans we can check to see what's going on
 bool temperatureUnitIsFahrenheit = false;
@@ -90,10 +90,6 @@ float readVoltage(uint8_t pin)
 // Invalidate the display value so the next reading will force the display to be redrawn
 void forceDisplayRefresh()
 {
-    //current_oil_psi = __FLT_MIN__;
-    //current_oil_temp = __FLT_MIN__;
-    //current_coolant_temp = __FLT_MIN__;
-    //current_supply_voltage = __FLT_MIN__;
     shown_oil_psi = shown_oil_temp = shown_coolant_temp = shown_supply_voltage = __FLT_MIN__;
 }
 
@@ -813,12 +809,6 @@ void loop()
         }
     } else {
         if (err == ENOERR && err2 == ENOERR) {
-            /*if (oil_psi != current_oil_psi || oil_temp != current_oil_temp) {
-                display_1.clearDisplay();
-                updateOilTemp(display_1, oil_temp);
-                updateOilPsi(display_1, oil_psi);
-                display_1.display();
-            }*/
             uint8_t warn_1 = (oil_temp >= OIL_TEMP_WARNING_CELSIUS) | ((oil_psi <= OIL_PSI_WARNING_LOW || oil_psi >= OIL_PSI_WARNING_HIGH) << 1);
             rounded_oil_temp = shownTemp(oil_temp);
             rounded_oil_psi = shownOilPsi(oil_psi);
@@ -874,12 +864,6 @@ void loop()
         }
     } else {
         if (err == ENOERR && err2 == ENOERR) {
-            /*if (coolant_temp != current_coolant_temp) {
-                display_2.clearDisplay();
-                updateCoolantTemp(display_2, coolant_temp);
-                updateSupplyVoltage(display_2, supply_voltage);
-                display_2.display();
-            }*/
             uint8_t warn_2 = (coolant_temp >= COOLANT_TEMP_WARNING_CELSIUS) | ((supply_voltage < BATTERY_VOLTAGE_LOW_WARNING || supply_voltage > BATTERY_VOLTAGE_HIGH_WARNING) << 1);
             rounded_coolant_temp = shownTemp(coolant_temp);
             rounded_supply_voltage = shownVolts(supply_voltage);
