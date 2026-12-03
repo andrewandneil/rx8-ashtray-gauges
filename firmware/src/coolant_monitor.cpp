@@ -591,7 +591,7 @@ void updateCoolantTemp(Adafruit_SSD1306 &display, float temperature)
 // Unused
 void updateCoolantPsi(Adafruit_SSD1306 &display, float psi)
 {
-    current_coolant_psi = psi;
+    //current_coolant_psi = psi;
 
     drawIcon(display, Icon::radiator_pressure_icon, 0, 3);
 
@@ -895,7 +895,7 @@ void loop()
     }
     
     // Now we check if the lid is closed, handling it appropriately.
-    //processLidStatus();
+    processLidStatus();
     // Now we check if the car has switched on/off lights, and handle state changes appropriately.
     processDayLight();
 
