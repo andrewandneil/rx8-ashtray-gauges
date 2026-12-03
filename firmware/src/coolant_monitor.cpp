@@ -45,6 +45,13 @@ bool cool_thermistor_reference_mode_high = true;
 uint8_t shown_warn_1;
 uint8_t shown_warn_2;
 
+#if ENABLE_DISPLAY_SMOOTHING
+float smooth_oil_temp = NAN;
+float smooth_oil_psi = NAN;
+float smooth_coolant_temp = NAN;
+float smooth_supply_voltage = NAN;
+#endif
+
 // General booleans we can check to see what's going on
 bool temperatureUnitIsFahrenheit = false;
 bool pressureUnitIsBar = false;
@@ -190,6 +197,18 @@ float shownVolts(float rawVolts)
 {
     return roundf(rawVolts * 10.0f) / 10.0f;
 }
+
+#if ENABLE_DISPLAY_SMOOTHING
+// Blend a new reading into a running average.
+// avg: The running average to update, NAN if nothing to average yet
+// reading: the latest reading
+// Return: the updated average
+float smooth(float &avg, float reading)
+{
+    avg = isnan(avg) ? reading : avg + READING_SMOOTHING * (reading - avg);
+    return avg;
+}
+#endif
 
 // Read the coolant/oil thermistor resistor value and convert it to temperature in Celsius
 // using the Steinhart-Hart equation.
@@ -798,6 +817,20 @@ void loop()
     // in the appropriate place
     err = getFluidTempCelsius(oil_temp, OIL_ANALOG_INPUT_PIN);
     err2 = getFluidPsi(oil_psi, OIL_PRESSURE_SENSOR_IN_USE, OIL_PSI_ANALOG_INPUT_PIN);
+
+    #if ENABLE_DISPLAY_SMOOTHING
+    if (err == ERR_NONE) {
+        oil_temp = smooth(smooth_oil_temp, oil_temp);
+    } else {
+        smooth_oil_temp = NAN;
+    }
+    if (err2 == ERR_NONE) {
+        oil_psi = smooth(smooth_oil_psi, oil_psi);
+    } else {
+        smooth_oil_psi = NAN;
+    }
+    #endif
+
     // We still want to process data when the lid is closed, but we don't want to display this on the screen.
     if (lidClosed) {
         #if ENABLE_WARNING_LEDS
@@ -844,6 +877,20 @@ void loop()
     // in the appropriate place
     err = getFluidTempCelsius(coolant_temp, COOLANT_ANALOG_INPUT_PIN);
     err2 = getSupplyVoltage(supply_voltage);
+
+    #if ENABLE_DISPLAY_SMOOTHING
+    if (err == ERR_NONE) {
+        coolant_temp = smooth(smooth_coolant_temp, coolant_temp);
+    } else {
+        smooth_coolant_temp = NAN;
+    }
+    if (err2 == ERR_NONE) {
+        supply_voltage = smooth(smooth_supply_voltage, supply_voltage);
+    } else {
+        smooth_supply_voltage = NAN;
+    }
+    #endif
+
     // We still want to process data when the lid is closed, but we don't want to display this on the screen.
     if (lidClosed) {
         #if ENABLE_WARNING_LEDS
