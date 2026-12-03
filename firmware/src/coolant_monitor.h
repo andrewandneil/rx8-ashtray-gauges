@@ -145,6 +145,19 @@
 #define THERMISTOR_RESISTOR_REFERENCE_LOW_THRESHOLD 55
 #define THERMISTOR_RESISTOR_REFERENCE_HIGH_THRESHOLD 50
 
+// Values for oil pressure sensor's resistors (RX - High, RX - Low)
+// For the best results measure the actual value on your specific board and use high precision %1 resistor or better.
+// Should be between X.0 - X.0
+// Important: Enter the value as float
+#define OIL_PRESSURE_RESISTOR_REFERENCE_HIGH 20000.0
+// This is the PARALLEL VALUE of both the above reference resistor and a second one
+// !!IMPORTANT!! Measure the resistance of RX and RX and put the two values into this calulator:
+// https://www.allaboutcircuits.com/tools/parallel-resistance-calculator/
+// Then paste the equivalent resistance below.
+// Should be between X.0 - X.0
+// Important: Enter the value as float
+#define OIL_PRESSURE_RESISTOR_REFERENCE_LOW 10000.0
+
 // There is an onboard tension divider that allow the Teensy to read the supply voltage (~12V).
 // The raw voltage is too high for the Teensy, so the voltage is divided with resistors.
 // For the best results, measure the actual values on your specific board and use high precision %1 resistor or better.
@@ -152,6 +165,10 @@
 // These values below allow a voltage range from 0 to 18V
 #define VOLTAGE_DIVIDER_R1 6800.0 // R4
 #define VOLTAGE_DIVIDER_R2 1500.0 // R3
+
+// Values for your onboard 5V rail.
+// Power the board and measure the 5V output from the 12V->5V converter.
+#define SENSOR_SUPPLY_VOLTAGE 5.0
 
 // Adjust this in the range 0-255 to change screen brightness when car lights are turned on
 // Should be greater than 0, otherwise displays are off
