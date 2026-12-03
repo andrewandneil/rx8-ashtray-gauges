@@ -20,7 +20,9 @@ Adafruit_SSD1306 display_2(128, 64, &Wire1, OLED_RESET);
 
 // This timer is used to run the buzzer for a user defined number of seconds.
 // Called on entering fault or warning state.
+#if USE_BUZZER_ALERT
 IntervalTimer buzzerTimer;
+#endif
 
 // Values to cache the current reading in memory
 float shown_oil_temp;
@@ -43,7 +45,9 @@ bool currentDaylight = true;
 bool lidClosed = false;
 
 bool in_alert = false; 
+#if USE_BUZZER_ALERT
 bool buzzer_currently_playing = false;
+#endif
 
 bool coolant_temp_warn_happened = false;
 //bool coolant_psi_warn_happened = false;
@@ -446,11 +450,13 @@ void processLidStatus()
 }
 
 // Here a fault or warning state has been entered, so we activate and then deactivate the buzzer.
+#if USE_BUZZER_ALERT
 void handleBuzzer() 
 {
     digitalWrite(ALERT_BUZZER_OUTPUT_PIN, buzzer_currently_playing);
     buzzer_currently_playing = false;
 }
+#endif
 
 // Update the oil temperature on the specified display with the specified temperature.
 // If the Fahrenheit selector jumper has been present during boot time, display the
@@ -624,11 +630,13 @@ void updateSupplyVoltage(Adafruit_SSD1306 &display, float voltage)
     // Print a warning if voltage is too low or too high
     if (voltage < BATTERY_VOLTAGE_LOW_WARNING || voltage > BATTERY_VOLTAGE_HIGH_WARNING) {
         drawWarning(display, BOTTOM_HALF);
-        /*if (!voltage_warn_happened) {
+        #if USE_BUZZER_ALERT
+        if (!voltage_warn_happened) {
             voltage_warn_happened = true;
             buzzer_currently_playing = true;
             buzzerTimer.begin(handleBuzzer, 2000000);
-        }*/
+        }
+        #endif
     }
           
 }

@@ -11,10 +11,10 @@
 */
 
 // Set this to zero if you'd prefer not to have the buzzer
-// #define USE_BUZZER_ALERT 1
+#define USE_BUZZER_ALERT 0
 
 // Set this to zero if you don't want LEDs in a warning state
-#define ENABLE_WARNING_LEDS 1
+#define ENABLE_WARNING_LEDS 0
 
 #define DEBUG_VALUES 0
 
