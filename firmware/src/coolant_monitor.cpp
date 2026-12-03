@@ -816,7 +816,7 @@ void loop()
         #endif
     } else {
         rounded_oil_temp = (err == ERR_NONE) ? shownTemp(oil_temp)  : SHOWN_FAULT;
-        rounded_oil_psi  = (err == ERR_NONE) ? shownOilPsi(oil_psi) : SHOWN_FAULT;
+        rounded_oil_psi  = (err2 == ERR_NONE) ? shownOilPsi(oil_psi) : SHOWN_FAULT;
         uint8_t warn_1 = (err == ERR_NONE && oil_temp >= OIL_TEMP_WARNING_CELSIUS) | ((err2 == ERR_NONE && (oil_psi <= OIL_PSI_WARNING_LOW || oil_psi >= OIL_PSI_WARNING_HIGH)) << 1);
 
         if (rounded_oil_temp != shown_oil_temp || rounded_oil_psi != shown_oil_psi || warn_1 != shown_warn_1) {
@@ -826,42 +826,16 @@ void loop()
             } else {
                 displayFault(display_1, TOP_HALF);
             }
-            if (err == ERR_NONE) {
+            if (err2 == ERR_NONE) {
                 updateOilPsi(display_1, oil_psi);
             } else {
                 displayFault(display_1, BOTTOM_HALF);
             }
         }
 
-        /*if (err == ERR_NONE && err2 == ERR_NONE) {
-            uint8_t warn_1 = (oil_temp >= OIL_TEMP_WARNING_CELSIUS) | ((oil_psi <= OIL_PSI_WARNING_LOW || oil_psi >= OIL_PSI_WARNING_HIGH) << 1);
-            rounded_oil_temp = shownTemp(oil_temp);
-            rounded_oil_psi = shownOilPsi(oil_psi);
-
-            if (rounded_oil_temp != shown_oil_temp || rounded_oil_psi != shown_oil_psi || warn_1 != shown_warn_1) {
-                display_1.clearDisplay();
-                updateOilTemp(display_1, oil_temp);
-                updateOilPsi(display_1, oil_psi);
-                display_1.display();
-                shown_oil_temp = rounded_oil_temp;
-                shown_oil_psi = rounded_oil_psi;
-                shown_warn_1 = warn_1;
-            }
-        } else if (err != ERR_NONE) {
-            display_1.clearDisplay();
-            displayFault(display_1, TOP_HALF);
-            if (err2 != ERR_NONE) {
-                displayFault(display_1, BOTTOM_HALF);
-            } else {
-                updateOilPsi(display_1, oil_psi);
-            }
-            display_1.display();
-        } else {
-            display_1.clearDisplay();
-            updateOilTemp(display_1, oil_temp);
-            displayFault(display_1, BOTTOM_HALF);
-            display_1.display();
-        }*/
+        shown_oil_temp = rounded_oil_temp;
+        shown_oil_psi = rounded_oil_psi;
+        shown_warn_1 = warn_1;
     }
     
 
@@ -891,8 +865,8 @@ void loop()
         #endif
     } else {
         rounded_coolant_temp   = (err == ERR_NONE) ? shownTemp(coolant_temp)    : SHOWN_FAULT;
-        rounded_supply_voltage = (err == ERR_NONE) ? shownVolts(supply_voltage) : SHOWN_FAULT;
-        uint8_t warn_2 = (err == ERR_NONE && coolant_temp >= COOLANT_TEMP_WARNING_CELSIUS) | ((err2 == ERR_NONE && (supply_voltage <= BATTERY_VOLTAGE_LOW_WARNING || supply_voltage >= BATTERY_VOLTAGE_HIGH_WARNING)) << 1);
+        rounded_supply_voltage = (err2 == ERR_NONE) ? shownVolts(supply_voltage) : SHOWN_FAULT;
+        uint8_t warn_2 = (err == ERR_NONE && coolant_temp >= COOLANT_TEMP_WARNING_CELSIUS) | ((err2 == ERR_NONE && (supply_voltage < BATTERY_VOLTAGE_LOW_WARNING || supply_voltage > BATTERY_VOLTAGE_HIGH_WARNING)) << 1);
 
         if (rounded_coolant_temp != shown_coolant_temp || rounded_supply_voltage != shown_supply_voltage || warn_2 != shown_warn_2) {
             display_2.clearDisplay();
@@ -901,42 +875,16 @@ void loop()
             } else {
                 displayFault(display_2, TOP_HALF);
             }
-            if (err == ERR_NONE) {
+            if (err2 == ERR_NONE) {
                 updateSupplyVoltage(display_2, supply_voltage);
             } else {
                 displayFault(display_2, BOTTOM_HALF);
             }
         }
 
-        /*if (err == ERR_NONE && err2 == ERR_NONE) {
-            uint8_t warn_2 = (coolant_temp >= COOLANT_TEMP_WARNING_CELSIUS) | ((supply_voltage < BATTERY_VOLTAGE_LOW_WARNING || supply_voltage > BATTERY_VOLTAGE_HIGH_WARNING) << 1);
-            rounded_coolant_temp = shownTemp(coolant_temp);
-            rounded_supply_voltage = shownVolts(supply_voltage);
-
-            if (rounded_coolant_temp != shown_coolant_temp || rounded_supply_voltage != shown_supply_voltage || warn_2 != shown_warn_2) {
-                display_2.clearDisplay();
-                updateCoolantTemp(display_2, coolant_temp);
-                updateSupplyVoltage(display_2, supply_voltage);
-                display_2.display();
-                shown_coolant_temp = rounded_coolant_temp;
-                shown_supply_voltage = rounded_supply_voltage;
-                shown_warn_2 = warn_2;
-            }
-        } else if (err != ERR_NONE) {
-            display_2.clearDisplay();
-            displayFault(display_2, TOP_HALF);
-            if (err2 != ERR_NONE) {
-                displayFault(display_2, BOTTOM_HALF);
-            } else {
-                updateSupplyVoltage(display_2, supply_voltage);
-            }
-            display_2.display();
-        } else {
-            display_2.clearDisplay();
-            updateCoolantTemp(display_2, coolant_temp);
-            displayFault(display_2, BOTTOM_HALF);
-            display_2.display();
-        }*/
+        shown_coolant_temp = rounded_coolant_temp;
+        shown_supply_voltage = rounded_supply_voltage;
+        shown_warn_2 = warn_2;
     }
     
     // Now we check if the lid is closed, handling it appropriately.
