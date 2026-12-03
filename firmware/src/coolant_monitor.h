@@ -27,7 +27,7 @@
 // Pressures:
 // The coolant pressure warning threshold, in PSI
 #define COOLANT_PSI_WARNING 15
-// The oil pressure warning threshold, as a percentage of maximum PSI
+// The oil pressure warning threshold, in PSI
 #define OIL_PSI_WARNING_LOW 13
 #define OIL_PSI_WARNING_HIGH 150
 // Voltage:
