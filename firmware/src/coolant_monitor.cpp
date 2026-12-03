@@ -11,6 +11,7 @@
 #include <Adafruit_SSD1306.h>
 #include "coolant_monitor.h"
 #include "FreeSans18pt7bNum.h"
+#include "core_pins.h"
 
 #define OLED_RESET 4 // Reset for Adafruit SSD1306
 
@@ -62,22 +63,7 @@ bool voltage_warn_happened = false;
 // Return: A float between 0 and 1023 representing the analogue value on the specified pin
 float readAnalogInputRaw(uint8_t pin)
 {
-    uint16_t cumulative_value = 0;
-    int single_value;
-
-    // The first read is a dummy read only to warm up the ADC, so we Loop from zero to
-    // ANALOG_SAMPLES_COUNT inclusively, in fact ANALOG_SAMPLES_COUNT + 1 times.
-    for (size_t i = 0; i <= ANALOG_SAMPLES_COUNT; i++)
-    {
-        single_value = analogRead(pin);
-
-        // If it's the first read, force the value to zero, it it will not be taken into account
-        cumulative_value += i > 0 ? single_value : 0;
-        delay(ANALOG_DELAY_BETWEEN_ACQUISITIONS);
-    }
-
-    // Return the arithmetic mean
-    return (float)cumulative_value / (float)ANALOG_SAMPLES_COUNT;
+    return (float)analogRead(pin);
 }
 
 // Returns the voltage on the specified pin
@@ -87,7 +73,7 @@ float readVoltage(uint8_t pin)
 {
     float value = readAnalogInputRaw(pin);
 
-    return (MAX_ANALOGUE_VOLTAGE / 1023) * value;
+    return (MAX_ANALOGUE_VOLTAGE / ANALOG_ADC_MAX) * value;
 }
 
 // Invalidate the display value so the next reading will force the display to be redrawn
@@ -252,7 +238,7 @@ int getFluidTempCelsius(float &TC, uint8_t pinRead)
     }
 
     // Compute the thermistor resistor value, using the equation R2 = R1 * (Vin / Vout - 1)
-    tResValue = (t_res_ref * (1023.0 / ((float)analogueValue) - 1.0));
+    tResValue = (t_res_ref * (ANALOG_ADC_MAX / analogueValue - 1.0));
 
     // Convert the thermistor resistor value to temperature in Kelvin using the Steinhart-Hart equation
     logTResValue = log(tResValue);
@@ -394,7 +380,7 @@ int getSupplyVoltage(float &voltage)
 bool isDayLight()
 {
     float v;
-    v = (float)analogRead(ILLUMINATION_ANALOG_INPUT_PIN) * (MAX_ANALOGUE_VOLTAGE / 1023.0);
+    v = (float)analogRead(ILLUMINATION_ANALOG_INPUT_PIN) * (MAX_ANALOGUE_VOLTAGE / ANALOG_ADC_MAX);
     return (v < 0.35) ? true : false;
 }
 
@@ -756,6 +742,10 @@ void initDisplay(Adafruit_SSD1306 &display)
 void setup()
 {
     configureIOs();
+
+    analogReadResolution(ANALOG_RESOLUTION_BITS);
+    analogReadAveraging(ANALOG_HW_AVERAGING);
+
     initDisplay(display_1);
     initDisplay(display_2);
 

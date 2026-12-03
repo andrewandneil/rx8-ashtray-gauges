@@ -194,12 +194,15 @@
 // https://www.aemelectronics.com/files/instructions/30-2131-15G%20Sensor%20Data.pdf
 
 // The following is for analogue read.
-// Number of sample to read for each analogue acquisition
-#define ANALOG_SAMPLES_COUNT 5
-// The number of time to wait between analogue acquisitions.
-#define ANALOG_DELAY_BETWEEN_ACQUISITIONS 5
 // The highest tolerable voltage by the ADC
 #define MAX_ANALOGUE_VOLTAGE 3.3
+// Number of reads the Teensy should average in hardware
+// Can be 1, 4, 8, 16, or 32
+#define ANALOG_HW_AVERAGING 16
+// ADC Resolution in bits. 2^10 = 1024, 2^12 = 4096 values
+#define ANALOG_RESOLUTION_BITS 10
+// Max value analogRead() can return given the resolution set above. Do not touch this.
+#define ANALOG_ADC_MAX ((float)((1 << ANALOG_RESOLUTION_BITS) - 1))
 
 // ERROR Codes, DO NOT CHANGE
 #define ERR_NONE 0
