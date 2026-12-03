@@ -9,7 +9,7 @@ Open this folder using PlatformIO in Visual Studio Code (or VSCodium). Ensure yo
 - To ensure proper **voltage** calculations for pressure sensors and thermistors, you need to measure the 5V rail output from the voltage converter while the board is powered by the car. This value should be placed in `SENSOR_SUPPLY_VOLTAGE` in the `coolant_monitor.h` file.
 
 For example, if you measured a resistance of 13.9K on the coolant high side resistor, change the line:
-- `#define COOL_THERMISTOR_RESISTOR_REFERENCE_HIGH 15020.0` to `#define COOL_THERMISTOR_RESISTOR_REFERENCE_HIGH 13900.0`
+- `#define COOL_THERMISTOR_RESISTOR_HIGH 15020.0` to `#define COOL_THERMISTOR_RESISTOR_HIGH 13900.0`
 
 You must add the `.0` at the end as the value must be reported as a float.
 
