@@ -23,16 +23,13 @@ Adafruit_SSD1306 display_2(128, 64, &Wire1, OLED_RESET);
 IntervalTimer buzzerTimer;
 
 // Values to cache the current reading in memory
-//float current_oil_temp;
-//float current_oil_psi;
 float shown_oil_temp;
 float shown_oil_psi;
 bool oil_thermistor_reference_mode_high = true;
-//float current_coolant_temp;
-//float current_coolant_psi;
+
 float shown_coolant_temp;
 //float shown_coolant_psi;
-//float current_supply_voltage;
+
 float shown_supply_voltage;
 bool cool_thermistor_reference_mode_high = true;
 
@@ -466,7 +463,6 @@ void updateOilTemp(Adafruit_SSD1306 &display, float temperature)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
     in_alert = false;
-    //current_oil_temp = temperature;
 
     // Print the coolant value and the icon according to the desired units
     display.setCursor(TEXT_POS_X, TEXT_POS_Y + 24);
@@ -502,7 +498,6 @@ void updateOilPsi(Adafruit_SSD1306 &display, float psi)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
     in_alert = false;
-    //current_oil_psi = psi;
 
     drawIcon(display, Icon::oil_pressure_icon, 0, 7 + DISPLAY_HALF_TWO);
 
@@ -562,7 +557,6 @@ void updateCoolantTemp(Adafruit_SSD1306 &display, float temperature)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
     in_alert = false;
-    //current_coolant_temp = temperature;
 
     // Print the coolant value and the icon according to the desired units
     display.setCursor(TEXT_POS_X, TEXT_POS_Y + 24);
@@ -594,8 +588,6 @@ void updateCoolantTemp(Adafruit_SSD1306 &display, float temperature)
 // Unused
 void updateCoolantPsi(Adafruit_SSD1306 &display, float psi)
 {
-    //current_coolant_psi = psi;
-
     drawIcon(display, Icon::radiator_pressure_icon, 0, 3);
 
     // Print the PSI value
@@ -620,7 +612,6 @@ void updateSupplyVoltage(Adafruit_SSD1306 &display, float voltage)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
     in_alert = false;
-    //current_supply_voltage = voltage;
 
     drawIcon(display, Icon::voltage_icon, 6, 3 + DISPLAY_HALF_TWO);
 
