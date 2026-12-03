@@ -772,6 +772,11 @@ void setup()
 
 void loop()
 {
+    float rounded_oil_temp;
+    float rounded_oil_psi;
+    float rounded_coolant_temp;
+    float rounded_supply_voltage;
+
     float oil_temp;
     float oil_psi;
     float coolant_temp;
@@ -815,16 +820,16 @@ void loop()
                 display_1.display();
             }*/
             uint8_t warn_1 = (oil_temp >= OIL_TEMP_WARNING_CELSIUS) | ((oil_psi <= OIL_PSI_WARNING_LOW || oil_psi >= OIL_PSI_WARNING_HIGH) << 1);
-            oil_temp = shownTemp(oil_temp);
-            oil_psi = shownOilPsi(oil_psi);
+            rounded_oil_temp = shownTemp(oil_temp);
+            rounded_oil_psi = shownOilPsi(oil_psi);
 
-            if (oil_temp != shown_oil_temp || oil_psi != shown_oil_psi || warn_1 != shown_warn_1) {
+            if (rounded_oil_temp != shown_oil_temp || rounded_oil_psi != shown_oil_psi || warn_1 != shown_warn_1) {
                 display_1.clearDisplay();
                 updateOilTemp(display_1, oil_temp);
                 updateOilPsi(display_1, oil_psi);
                 display_1.display();
-                shown_oil_temp = oil_temp;
-                shown_oil_psi = oil_psi;
+                shown_oil_temp = rounded_oil_temp;
+                shown_oil_psi = rounded_oil_psi;
                 shown_warn_1 = warn_1;
             }
         } else if (err != ENOERR) {
@@ -876,16 +881,16 @@ void loop()
                 display_2.display();
             }*/
             uint8_t warn_2 = (coolant_temp >= COOLANT_TEMP_WARNING_CELSIUS) | ((supply_voltage < BATTERY_VOLTAGE_LOW_WARNING || supply_voltage > BATTERY_VOLTAGE_HIGH_WARNING) << 1);
-            coolant_temp = shownTemp(coolant_temp);
-            supply_voltage = shownVolts(supply_voltage);
+            rounded_coolant_temp = shownTemp(coolant_temp);
+            rounded_supply_voltage = shownVolts(supply_voltage);
 
-            if (coolant_temp != shown_coolant_temp || supply_voltage != shown_supply_voltage || warn_2 != shown_warn_2) {
+            if (rounded_coolant_temp != shown_coolant_temp || rounded_supply_voltage != shown_supply_voltage || warn_2 != shown_warn_2) {
                 display_2.clearDisplay();
                 updateCoolantTemp(display_2, coolant_temp);
                 updateSupplyVoltage(display_2, supply_voltage);
                 display_2.display();
-                shown_coolant_temp = coolant_temp;
-                shown_supply_voltage = supply_voltage;
+                shown_coolant_temp = rounded_coolant_temp;
+                shown_supply_voltage = rounded_supply_voltage;
                 shown_warn_2 = warn_2;
             }
         } else if (err != ENOERR) {
