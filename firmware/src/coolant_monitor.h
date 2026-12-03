@@ -145,18 +145,14 @@
 #define THERMISTOR_RESISTOR_REFERENCE_LOW_THRESHOLD 55
 #define THERMISTOR_RESISTOR_REFERENCE_HIGH_THRESHOLD 50
 
-// Values for oil pressure sensor's resistors (RX - High, RX - Low)
+// Values for oil pressure sensor's resistors (RX - Top, RX - Bottom)
 // For the best results measure the actual value on your specific board and use high precision %1 resistor or better.
 // Should be between X.0 - X.0
 // Important: Enter the value as float
-#define OIL_PRESSURE_RESISTOR_REFERENCE_HIGH 20000.0
-// This is the PARALLEL VALUE of both the above reference resistor and a second one
-// !!IMPORTANT!! Measure the resistance of RX and RX and put the two values into this calulator:
-// https://www.allaboutcircuits.com/tools/parallel-resistance-calculator/
-// Then paste the equivalent resistance below.
+#define OIL_PRESSURE_RESISTOR_REFERENCE_TOP 10000.0
 // Should be between X.0 - X.0
 // Important: Enter the value as float
-#define OIL_PRESSURE_RESISTOR_REFERENCE_LOW 10000.0
+#define OIL_PRESSURE_RESISTOR_REFERENCE_BOTTOM 20000.0
 
 // There is an onboard tension divider that allow the Teensy to read the supply voltage (~12V).
 // The raw voltage is too high for the Teensy, so the voltage is divided with resistors.
