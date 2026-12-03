@@ -181,6 +181,7 @@
 // Max: 4.8V becomes Max: 3.2V
 // AEM-30-2131-100, AEM-30-2131-150, 200 PSI or 300 PSI:
 // Max: 4.5V becomes Max: 3.0V
+//#define PRESSURE_SENSOR_2131_15G 0
 #define PRESSURE_SENSOR_2131_100 0
 #define PRESSURE_SENSOR_2131_150 1
 #define PRESSURE_SENSOR_200_PSI  2
@@ -205,6 +206,11 @@
 #define ERANGE 1
 #define EDIVZERO 2
 #define EINVALID 3
+
+// Guards
+#if OIL_PRESSURE_SENSOR_IN_USE < 0 || OIL_PRESSURE_SENSOR_IN_USE > 3
+#error "OIL_PRESSURE_SENSOR_IN_USE must be one of the PRESSURE_SENSOR_* values"
+#endif
 
 /* Custom icons definitions.
  * Made with Gimp and converted with image2cpp
