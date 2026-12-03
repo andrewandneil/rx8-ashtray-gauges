@@ -298,9 +298,6 @@ int getFluidPsi(float &psi, int sensorType, uint8_t pinRead)
     volts_32bit = readVoltage(pinRead);
     #endif
 
-    // Because the Teensy 4.0's ADC has a max of 3.3V we need to convert the 0-3.3V range back to 0-5V
-    //volts = (volts_32bit / MAX_ANALOGUE_VOLTAGE) * 5;
-
     // Convert pin voltage to actual voltage based on the onboard tension divider
     volts = volts_32bit * (OIL_PRESSURE_RESISTOR_REFERENCE_TOP + OIL_PRESSURE_RESISTOR_REFERENCE_BOTTOM) / OIL_PRESSURE_RESISTOR_REFERENCE_BOTTOM;
 
