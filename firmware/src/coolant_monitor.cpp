@@ -222,7 +222,7 @@ float smooth(float &avg, float reading)
 
 bool warnAbove(bool active, float value, float on, float hyst)
 {
-    return active ? (value > on - hyst) : (value <= on);
+    return active ? (value > on - hyst) : (value >= on);
 }
 
 bool warnBelow(bool active, float value, float on, float hyst)
@@ -241,9 +241,9 @@ void updateEngineStatus(bool voltage_valid, float voltage)
             charging_since_ms = millis();
         } else if (millis() - charging_since_ms >= ENGINE_RUNNING_DELAY) {
             engine_has_run = true;
-        } else {
-            charging_since_ms = 0;
         }
+    } else {
+        charging_since_ms = 0;
     }
 }
 
@@ -900,7 +900,6 @@ void loop()
     } else {
         rounded_oil_temp = (err == ERR_NONE) ? shownTemp(oil_temp)  : SHOWN_FAULT;
         rounded_oil_psi  = (err2 == ERR_NONE) ? shownOilPsi(oil_psi) : SHOWN_FAULT;
-        //uint8_t warn_1 = (err == ERR_NONE && oil_temp >= OIL_TEMP_WARNING_CELSIUS) | ((err2 == ERR_NONE && (oil_psi <= OIL_PSI_WARNING_LOW || oil_psi >= OIL_PSI_WARNING_HIGH)) << 1);
         uint8_t warn_1 = oil_temp_warn | (oil_psi_warn << 1);
 
         if (rounded_oil_temp != shown_oil_temp || rounded_oil_psi != shown_oil_psi || warn_1 != shown_warn_1) {
@@ -942,9 +941,12 @@ void loop()
     }
     #endif
 
+    // is the battery voltage high enough to consider the engine running
+    updateEngineStatus(err2 == ERR_NONE, supply_voltage);
+
     coolant_temp_warn = (err == ERR_NONE) && warnAbove(coolant_temp_warn, coolant_temp, COOLANT_TEMP_WARNING_CELSIUS, TEMP_WARNING_HYSTERESIS_CELSIUS);
-    oil_psi_warn_low = (err2 == ERR_NONE) && warnBelow(voltage_warn_low, supply_voltage, BATTERY_VOLTAGE_LOW_WARNING, VOLTAGE_WARNING_HYSTERESIS);
-    oil_psi_warn_high = (err2 == ERR_NONE) && warnAbove(voltage_warn_high, supply_voltage, BATTERY_VOLTAGE_HIGH_WARNING, VOLTAGE_WARNING_HYSTERESIS);
+    voltage_warn_low = (err2 == ERR_NONE) && warnBelow(voltage_warn_low, supply_voltage, BATTERY_VOLTAGE_LOW_WARNING, VOLTAGE_WARNING_HYSTERESIS);
+    voltage_warn_high = (err2 == ERR_NONE) && warnAbove(voltage_warn_high, supply_voltage, BATTERY_VOLTAGE_HIGH_WARNING, VOLTAGE_WARNING_HYSTERESIS);
     voltage_warn = voltage_warn_low || voltage_warn_high;
 
     // We still want to process data when the lid is closed, but we don't want to display this on the screen.
@@ -969,7 +971,6 @@ void loop()
     } else {
         rounded_coolant_temp   = (err == ERR_NONE) ? shownTemp(coolant_temp)    : SHOWN_FAULT;
         rounded_supply_voltage = (err2 == ERR_NONE) ? shownVolts(supply_voltage) : SHOWN_FAULT;
-        //uint8_t warn_2 = (err == ERR_NONE && coolant_temp >= COOLANT_TEMP_WARNING_CELSIUS) | ((err2 == ERR_NONE && (supply_voltage < BATTERY_VOLTAGE_LOW_WARNING || supply_voltage > BATTERY_VOLTAGE_HIGH_WARNING)) << 1);
         uint8_t warn_2 = coolant_temp_warn | (voltage_warn << 1);
 
         if (rounded_coolant_temp != shown_coolant_temp || rounded_supply_voltage != shown_supply_voltage || warn_2 != shown_warn_2) {

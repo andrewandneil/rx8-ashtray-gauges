@@ -45,6 +45,7 @@
 
 // At what voltage do we consider the engine "on" and stop ignoring low PSI warnings?
 #define ENGINE_RUNNING_VOLTAGE 13.2
+// Running delay in MS
 #define ENGINE_RUNNING_DELAY 1500
 
 // The speed (in Hz) at which the displays refresh the displayed values
