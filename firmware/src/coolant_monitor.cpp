@@ -13,11 +13,17 @@
 #include "FreeSans18pt7bNum.h"
 #include "core_pins.h"
 
-#define OLED_RESET 4 // Reset for Adafruit SSD1306
+// Reset for Adafruit SSD1306
+// The displays have no reset line wired, so -1 informs the library to ignore it
+#define OLED_RESET -1
+
+// I2C clock speed for the displays, in Hz
+// SSD1306 displays should work at 1MHz on a Teensy. If you see a garbage image or frozen picture, lower to 400000.
+#define OLED_I2C_CLOCK 1000000
 
 // Using this constructor to have the maximum I2C communication speed.
-Adafruit_SSD1306 display_1(128, 64, &Wire, OLED_RESET);
-Adafruit_SSD1306 display_2(128, 64, &Wire1, OLED_RESET);
+Adafruit_SSD1306 display_1(128, 64, &Wire,  OLED_RESET, OLED_I2C_CLOCK, OLED_I2C_CLOCK);
+Adafruit_SSD1306 display_2(128, 64, &Wire1, OLED_RESET, OLED_I2C_CLOCK, OLED_I2C_CLOCK);
 
 // This timer is used to run the buzzer for a user defined number of seconds.
 // Called on entering fault or warning state.
