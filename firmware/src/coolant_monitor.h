@@ -145,12 +145,12 @@
 #define THERMISTOR_RESISTOR_REFERENCE_LOW_THRESHOLD 55
 #define THERMISTOR_RESISTOR_REFERENCE_HIGH_THRESHOLD 50
 
-// Values for oil pressure sensor's resistors (RX - Top, RX - Bottom)
+// Values for oil pressure sensor's resistors (R19 - Top, R20 - Bottom)
 // For the best results measure the actual value on your specific board and use high precision %1 resistor or better.
-// Should be between X.0 - X.0
+// Should be between 9900.0 - 10100.0
 // Important: Enter the value as float
 #define OIL_PRESSURE_RESISTOR_REFERENCE_TOP 10000.0
-// Should be between X.0 - X.0
+// Should be between 19800.0 - 20200.0
 // Important: Enter the value as float
 #define OIL_PRESSURE_RESISTOR_REFERENCE_BOTTOM 20000.0
 
