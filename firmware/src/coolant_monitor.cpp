@@ -95,6 +95,7 @@ void forceDisplayRefresh()
     //current_coolant_temp = __FLT_MIN__;
     //current_supply_voltage = __FLT_MIN__;
     shown_oil_psi = shown_oil_temp = shown_coolant_temp = shown_supply_voltage = __FLT_MIN__;
+}
 
 // Draw an icon using specified display object
 // display: An instance reference of the Adafruit_SSD1306 class
