@@ -52,6 +52,16 @@ float smooth_coolant_temp = NAN;
 float smooth_supply_voltage = NAN;
 #endif
 
+bool oil_temp_warn = false;
+bool oil_psi_warn_low = false;
+bool oil_psi_warn_high = false;
+bool coolant_temp_warn = false;
+bool voltage_warn_low = false;
+bool voltage_warn_high = false;
+
+bool engine_has_run = false;
+uint32_t charging_since_ms = 0;
+
 // General booleans we can check to see what's going on
 bool temperatureUnitIsFahrenheit = false;
 bool pressureUnitIsBar = false;
@@ -209,6 +219,33 @@ float smooth(float &avg, float reading)
     return avg;
 }
 #endif
+
+bool warnAbove(bool active, float value, float on, float hyst)
+{
+    return active ? (value > on - hyst) : (value <= on);
+}
+
+bool warnBelow(bool active, float value, float on, float hyst)
+{
+    return active ? (value < on + hyst) : (value <= on);
+}
+
+void updateEngineStatus(bool voltage_valid, float voltage)
+{
+    if (engine_has_run){
+        return;
+    }
+
+    if (voltage_valid && voltage >= ENGINE_RUNNING_VOLTAGE) {
+        if (charging_since_ms == 0) {
+            charging_since_ms = millis();
+        } else if (millis() - charging_since_ms >= ENGINE_RUNNING_DELAY) {
+            engine_has_run = true;
+        } else {
+            charging_since_ms = 0;
+        }
+    }
+}
 
 // Read the coolant/oil thermistor resistor value and convert it to temperature in Celsius
 // using the Steinhart-Hart equation.
@@ -474,8 +511,9 @@ void handleBuzzer()
 // display: An instance of the Adafruit_SSD1306 class representing the display
 //          on which the value will be displayed
 // temperature: The temperature to display, in Celsius
+// warn: is the temperature in a warning state
 // On display's first half
-void updateOilTemp(Adafruit_SSD1306 &display, float temperature)
+void updateOilTemp(Adafruit_SSD1306 &display, float temperature, bool warn)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
     #if ENABLE_WARNING_LEDS
@@ -500,7 +538,7 @@ void updateOilTemp(Adafruit_SSD1306 &display, float temperature)
     drawIcon(display, Icon::degree_sign, display.getCursorX() + 1, TEXT_POS_Y);
 
     // Print a warning if oil temperature exceeds user set value
-    if (temperature >= OIL_TEMP_WARNING_CELSIUS)
+    if (warn)
         drawWarning(display, TOP_HALF);
         
 }
@@ -511,8 +549,9 @@ void updateOilTemp(Adafruit_SSD1306 &display, float temperature)
 // display: An instance of the Adafruit_SSD1306 class representing the display
 //          on which the value will be displayed
 // psi: The pressure to display, in PSI
+// warn: is the pressure in a warning state
 // On display's second half
-void updateOilPsi(Adafruit_SSD1306 &display, float psi)
+void updateOilPsi(Adafruit_SSD1306 &display, float psi, bool warn)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
     #if ENABLE_WARNING_LEDS
@@ -524,7 +563,7 @@ void updateOilPsi(Adafruit_SSD1306 &display, float psi)
     if (pressureUnitIsBar) {
         // Print the bar value
         // Move slightly the displayed value to the left if we are in warning state to give room for the warning sign
-        if (psi <= OIL_PSI_WARNING_LOW || psi >= OIL_PSI_WARNING_HIGH) {
+        if (warn) {
             display.setCursor(TEXT_POS_X - 4, TEXT_POS_Y + DISPLAY_HALF_TWO + 24);
             display.print(convertToBar(psi), 2);
         } else {
@@ -536,7 +575,7 @@ void updateOilPsi(Adafruit_SSD1306 &display, float psi)
     } else {
         // Print the PSI value
         // Move slightly the displayed value to the left if we are in warning state to give room for the warning sign
-        if (psi <= OIL_PSI_WARNING_LOW || psi >= OIL_PSI_WARNING_HIGH) {  
+        if (warn) {
             if (psi < 10) {
                 display.setCursor(TEXT_POS_X, TEXT_POS_Y + DISPLAY_HALF_TWO + 24);
                 display.print(psi, 1);
@@ -562,7 +601,7 @@ void updateOilPsi(Adafruit_SSD1306 &display, float psi)
     }
     
     // Print a warning if oil psi is too low or too high
-    if (psi >= OIL_PSI_WARNING_HIGH || psi <= OIL_PSI_WARNING_LOW)
+    if (warn)
         drawWarning(display, BOTTOM_HALF);
 }
 
@@ -572,8 +611,9 @@ void updateOilPsi(Adafruit_SSD1306 &display, float psi)
 // display: An instance of the Adafruit_SSD1306 class representing the display
 //          on which the value will be displayed
 // temperature: The temperature to display, in Celsius
+// warn: is the temperature in a warning state
 // On display's first half
-void updateCoolantTemp(Adafruit_SSD1306 &display, float temperature)
+void updateCoolantTemp(Adafruit_SSD1306 &display, float temperature, bool warn)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
     #if ENABLE_WARNING_LEDS
@@ -598,7 +638,7 @@ void updateCoolantTemp(Adafruit_SSD1306 &display, float temperature)
     drawIcon(display, Icon::degree_sign, display.getCursorX() + 1, TEXT_POS_Y);
 
     // Print a warning if coolant temperature exceeds user set value
-    if (temperature >= COOLANT_TEMP_WARNING_CELSIUS)
+    if (warn)
         drawWarning(display, TOP_HALF);      
 }
 
@@ -629,8 +669,9 @@ void updateCoolantPsi(Adafruit_SSD1306 &display, float psi)
 // display: An instance of the Adafruit_SSD1306 class representing the display
 //          on wich the value will be displayed
 // voltage: The voltage value to display
+// warn: is the voltage in a warning state
 // On display's second half
-void updateSupplyVoltage(Adafruit_SSD1306 &display, float voltage)
+void updateSupplyVoltage(Adafruit_SSD1306 &display, float voltage, bool warn)
 {
     // To prevent LED flickering we only want to clear our alert if we're updating a display
     #if ENABLE_WARNING_LEDS
@@ -646,7 +687,7 @@ void updateSupplyVoltage(Adafruit_SSD1306 &display, float voltage)
     drawIcon(display, Icon::voltage_sign, display.getCursorX() + 1, TEXT_POS_Y + DISPLAY_HALF_TWO);
 
     // Print a warning if voltage is too low or too high
-    if (voltage < BATTERY_VOLTAGE_LOW_WARNING || voltage > BATTERY_VOLTAGE_HIGH_WARNING) {
+    if (warn) {
         drawWarning(display, BOTTOM_HALF);
         #if USE_BUZZER_ALERT
         if (!voltage_warn_happened) {
@@ -801,6 +842,10 @@ void loop()
     float oil_psi;
     float coolant_temp;
     float supply_voltage;
+
+    bool oil_psi_warn;
+    bool voltage_warn;
+
     int err;
     int err2;
 
@@ -831,6 +876,11 @@ void loop()
     }
     #endif
 
+    oil_temp_warn = (err == ERR_NONE) && warnAbove(oil_temp_warn, oil_temp, OIL_TEMP_WARNING_CELSIUS, TEMP_WARNING_HYSTERESIS_CELSIUS);
+    oil_psi_warn_high = (err2 == ERR_NONE) && warnAbove(oil_psi_warn_high, oil_psi, OIL_PSI_WARNING_HIGH, OIL_PSI_WARNING_HYSTERESIS);
+    oil_psi_warn_low = (err2 == ERR_NONE) && engine_has_run && warnBelow(oil_psi_warn_low, oil_psi, OIL_PSI_WARNING_LOW, OIL_PSI_WARNING_HYSTERESIS);
+    oil_psi_warn = oil_psi_warn_low || oil_psi_warn_high;
+
     // We still want to process data when the lid is closed, but we don't want to display this on the screen.
     if (lidClosed) {
         #if ENABLE_WARNING_LEDS
@@ -850,17 +900,18 @@ void loop()
     } else {
         rounded_oil_temp = (err == ERR_NONE) ? shownTemp(oil_temp)  : SHOWN_FAULT;
         rounded_oil_psi  = (err2 == ERR_NONE) ? shownOilPsi(oil_psi) : SHOWN_FAULT;
-        uint8_t warn_1 = (err == ERR_NONE && oil_temp >= OIL_TEMP_WARNING_CELSIUS) | ((err2 == ERR_NONE && (oil_psi <= OIL_PSI_WARNING_LOW || oil_psi >= OIL_PSI_WARNING_HIGH)) << 1);
+        //uint8_t warn_1 = (err == ERR_NONE && oil_temp >= OIL_TEMP_WARNING_CELSIUS) | ((err2 == ERR_NONE && (oil_psi <= OIL_PSI_WARNING_LOW || oil_psi >= OIL_PSI_WARNING_HIGH)) << 1);
+        uint8_t warn_1 = oil_temp_warn | (oil_psi_warn << 1);
 
         if (rounded_oil_temp != shown_oil_temp || rounded_oil_psi != shown_oil_psi || warn_1 != shown_warn_1) {
             display_1.clearDisplay();
             if (err == ERR_NONE) {
-                updateOilTemp(display_1, oil_temp);
+                updateOilTemp(display_1, oil_temp, oil_temp_warn);
             } else {
                 displayFault(display_1, TOP_HALF);
             }
             if (err2 == ERR_NONE) {
-                updateOilPsi(display_1, oil_psi);
+                updateOilPsi(display_1, oil_psi, oil_psi_warn);
             } else {
                 displayFault(display_1, BOTTOM_HALF);
             }
@@ -891,6 +942,11 @@ void loop()
     }
     #endif
 
+    coolant_temp_warn = (err == ERR_NONE) && warnAbove(coolant_temp_warn, coolant_temp, COOLANT_TEMP_WARNING_CELSIUS, TEMP_WARNING_HYSTERESIS_CELSIUS);
+    oil_psi_warn_low = (err2 == ERR_NONE) && warnBelow(voltage_warn_low, supply_voltage, BATTERY_VOLTAGE_LOW_WARNING, VOLTAGE_WARNING_HYSTERESIS);
+    oil_psi_warn_high = (err2 == ERR_NONE) && warnAbove(voltage_warn_high, supply_voltage, BATTERY_VOLTAGE_HIGH_WARNING, VOLTAGE_WARNING_HYSTERESIS);
+    voltage_warn = voltage_warn_low || voltage_warn_high;
+
     // We still want to process data when the lid is closed, but we don't want to display this on the screen.
     if (lidClosed) {
         #if ENABLE_WARNING_LEDS
@@ -913,17 +969,18 @@ void loop()
     } else {
         rounded_coolant_temp   = (err == ERR_NONE) ? shownTemp(coolant_temp)    : SHOWN_FAULT;
         rounded_supply_voltage = (err2 == ERR_NONE) ? shownVolts(supply_voltage) : SHOWN_FAULT;
-        uint8_t warn_2 = (err == ERR_NONE && coolant_temp >= COOLANT_TEMP_WARNING_CELSIUS) | ((err2 == ERR_NONE && (supply_voltage < BATTERY_VOLTAGE_LOW_WARNING || supply_voltage > BATTERY_VOLTAGE_HIGH_WARNING)) << 1);
+        //uint8_t warn_2 = (err == ERR_NONE && coolant_temp >= COOLANT_TEMP_WARNING_CELSIUS) | ((err2 == ERR_NONE && (supply_voltage < BATTERY_VOLTAGE_LOW_WARNING || supply_voltage > BATTERY_VOLTAGE_HIGH_WARNING)) << 1);
+        uint8_t warn_2 = coolant_temp_warn | (voltage_warn << 1);
 
         if (rounded_coolant_temp != shown_coolant_temp || rounded_supply_voltage != shown_supply_voltage || warn_2 != shown_warn_2) {
             display_2.clearDisplay();
             if (err == ERR_NONE) {
-                updateCoolantTemp(display_2, coolant_temp);
+                updateCoolantTemp(display_2, coolant_temp, coolant_temp_warn);
             } else {
                 displayFault(display_2, TOP_HALF);
             }
             if (err2 == ERR_NONE) {
-                updateSupplyVoltage(display_2, supply_voltage);
+                updateSupplyVoltage(display_2, supply_voltage, voltage_warn);
             } else {
                 displayFault(display_2, BOTTOM_HALF);
             }

@@ -24,7 +24,7 @@
 // These values you can change to control when the warning triangle and warning LED is displayed to indicate a fault.
 // Temperatures:
 // The coolant temperature warning threshold, in Celsius
-#define COOLANT_TEMP_WARNING_CELSIUS 110
+#define COOLANT_TEMP_WARNING_CELSIUS 105
 // The oil temperature warning threshold, in Celsius
 #define OIL_TEMP_WARNING_CELSIUS 120
 // Pressures:
@@ -36,7 +36,16 @@
 // Voltage:
 // Display a warning sign when the battery voltage is below or above these values
 #define BATTERY_VOLTAGE_LOW_WARNING 11.5
-#define BATTERY_VOLTAGE_HIGH_WARNING 15.0
+#define BATTERY_VOLTAGE_HIGH_WARNING 15.5
+
+// Warning hysteresis: once a warning is showing, the reading must lower by this amount to clear.
+#define TEMP_WARNING_HYSTERESIS_CELSIUS 2.0
+#define OIL_PSI_WARNING_HYSTERESIS 2.0
+#define VOLTAGE_WARNING_HYSTERESIS 0.2
+
+// At what voltage do we consider the engine "on" and stop ignoring low PSI warnings?
+#define ENGINE_RUNNING_VOLTAGE 13.2
+#define ENGINE_RUNNING_DELAY 1500
 
 // The speed (in Hz) at which the displays refresh the displayed values
 #define DISPLAY_REFRESH_RATE_HZ 10 //5
