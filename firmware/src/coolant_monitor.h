@@ -50,6 +50,10 @@
 // How long before we consider the engine stopped, in ms
 #define ENGINE_STOPPED_DELAY 2000
 
+// If the Teensy stops running for this long, it restarts
+// Min 0.5, in steps of 0.5. Must be well above one loop (100ms at 10Hz)
+#define WATCHDOG_TIMEOUT_SECONDS 2.0
+
 // The speed (in Hz) at which the displays refresh the displayed values
 #define DISPLAY_REFRESH_RATE_HZ 10 //5
 

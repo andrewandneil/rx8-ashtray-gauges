@@ -12,6 +12,7 @@
 #include "coolant_monitor.h"
 #include "FreeSans18pt7bNum.h"
 #include "core_pins.h"
+#include "Watchdog_t4.h"
 
 // Reset for Adafruit SSD1306
 // The displays have no reset line wired, so -1 informs the library to ignore it
@@ -24,6 +25,8 @@
 // Using this constructor to have the maximum I2C communication speed.
 Adafruit_SSD1306 display_1(128, 64, &Wire,  OLED_RESET, OLED_I2C_CLOCK, OLED_I2C_CLOCK);
 Adafruit_SSD1306 display_2(128, 64, &Wire1, OLED_RESET, OLED_I2C_CLOCK, OLED_I2C_CLOCK);
+
+WDT_T4<WDT1> watchdog;
 
 // This timer is used to run the buzzer for a user defined number of seconds.
 // Called on entering fault or warning state.
@@ -849,6 +852,11 @@ void setup()
     //pressureUnitIsBar = true;
 
     displayIntro();
+
+    // Start our watchdog
+    WDT_timings_t watchdog_config;
+    watchdog_config.timeout = WATCHDOG_TIMEOUT_SECONDS;
+    watchdog.begin(watchdog_config);
 }
 
 void loop()
@@ -1024,6 +1032,8 @@ void loop()
     if (!in_alert)
         digitalWrite(WARNING_LED_OUTPUT_PIN, LOW);
     #endif
+
+    watchdog.feed();
 
     // Wait the correct amount of time to respect the desired refresh rate
     // Note: There is no needs to take the timer overflow into account here. The timer overflows every
