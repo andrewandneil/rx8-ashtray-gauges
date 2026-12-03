@@ -174,17 +174,20 @@
 // Buzzer Configuration
 #define BUZZER_HZ 1500
 
-// Type of sensor used for pressure. Do not change this.
+// Type of sensor used for pressure. Do NOT change this.
+// Change OIL_PRESSURE_SENSOR_IN_USE instead.
 // With the 10K and 20K resistor based voltage divider:
 // AEM-30-2131-15G:
 // Max: 4.8V becomes Max: 3.2V
 // AEM-30-2131-100, AEM-30-2131-150, 200 PSI or 300 PSI:
 // Max: 4.5V becomes Max: 3.0V
-//#define PRESSURE_SENSOR_2131_15G 0
 #define PRESSURE_SENSOR_2131_100 0
 #define PRESSURE_SENSOR_2131_150 1
 #define PRESSURE_SENSOR_200_PSI  2
 #define PRESSURE_SENSOR_300_PSI  3
+
+// Change this depending on which sensor you're using for your Oil PSI readings
+#define OIL_PRESSURE_SENSOR_IN_USE PRESSURE_SENSOR_200_PSI
 
 // According to this datasheet, PSI = (3.7529*(Voltage)) - 1.8765
 // https://www.aemelectronics.com/files/instructions/30-2131-15G%20Sensor%20Data.pdf

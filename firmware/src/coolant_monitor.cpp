@@ -44,7 +44,7 @@ bool pressureUnitIsBar = false;
 bool currentDaylight = true;
 bool lidClosed = false;
 
-#if USE_BUZZER_ALERT || ENABLE_WARNING_LEDS
+#if ENABLE_WARNING_LEDS
 bool in_alert = false; 
 #endif
 #if USE_BUZZER_ALERT
@@ -804,7 +804,7 @@ void loop()
     // Also handle any faults that we've caught and display the appropriate message
     // in the appropriate place
     err = getFluidTempCelsius(oil_temp, OIL_ANALOG_INPUT_PIN);
-    err2 = getFluidPsi(oil_psi, PRESSURE_SENSOR_200_PSI, OIL_PSI_ANALOG_INPUT_PIN);
+    err2 = getFluidPsi(oil_psi, OIL_PRESSURE_SENSOR_IN_USE, OIL_PSI_ANALOG_INPUT_PIN);
     // We still want to process data when the lid is closed, but we don't want to display this on the screen.
     if (lidClosed) {
         #if ENABLE_WARNING_LEDS
