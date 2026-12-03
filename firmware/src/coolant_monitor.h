@@ -27,9 +27,9 @@
 // Pressures:
 // The coolant pressure warning threshold, in PSI
 #define COOLANT_PSI_WARNING 15
-// The oil pressure warning threshold, in PSI
-#define OIL_PSI_WARNING_LOW 13
-#define OIL_PSI_WARNING_HIGH 150
+// The oil pressure warning threshold, as a percentage of maximum PSI
+#define OIL_PSI_WARNING_PERCENT_LOW 0.09
+#define OIL_PSI_WARNING_PERCENT_HIGH 0.75
 // Voltage:
 // Display a warning sign when the battery voltage is below or above these values
 #define BATTERY_VOLTAGE_LOW_WARNING 11.5
@@ -208,9 +208,19 @@
 #define EINVALID 3
 
 // Guards
-#if OIL_PRESSURE_SENSOR_IN_USE < 0 || OIL_PRESSURE_SENSOR_IN_USE > 3
+#if OIL_PRESSURE_SENSOR_IN_USE == PRESSURE_SENSOR_2131_100
+#define MAX_PRESSURE 100
+#elif OIL_PRESSURE_SENSOR_IN_USE == PRESSURE_SENSOR_2131_150
+#define MAX_PRESSURE 150
+#elif OIL_PRESSURE_SENSOR_IN_USE == PRESSURE_SENSOR_200_PSI
+#define MAX_PRESSURE 200
+#elif OIL_PRESSURE_SENSOR_IN_USE == PRESSURE_SENSOR_300_PSI
+#define MAX_PRESSURE 300
+#else
 #error "OIL_PRESSURE_SENSOR_IN_USE must be one of the PRESSURE_SENSOR_* values"
 #endif
+#define OIL_PSI_WARNING_LOW MAX_PRESSURE * OIL_PSI_WARNING_PERCENT_LOW
+#define OIL_PSI_WARNING_HIGH MAX_PRESSURE * OIL_PSI_WARNING_PERCENT_HIGH
 
 /* Custom icons definitions.
  * Made with Gimp and converted with image2cpp
