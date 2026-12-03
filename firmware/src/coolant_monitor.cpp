@@ -58,9 +58,9 @@ bool oil_temp_warn_happened = false;
 bool oil_psi_warn_happened = false;
 bool voltage_warn_happened = false;
 
-// Read the specified analogue input pin many times and return the mean
+// Read the specified analogue input pin. The Teensy's hardware averages ANALOG_HW_AVERAGING.
 // pin: The pin on which the analogue read will occur
-// Return: A float between 0 and 1023 representing the analogue value on the specified pin
+// Return: A float between 0 and ANALOG_ADC_MAX representing the analogue value on the specified pin
 float readAnalogInputRaw(uint8_t pin)
 {
     return (float)analogRead(pin);
