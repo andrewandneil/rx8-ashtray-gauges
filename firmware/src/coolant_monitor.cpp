@@ -832,11 +832,10 @@ void loop()
                 displayFault(display_1, BOTTOM_HALF);
             }
             display_1.display();
+            shown_oil_temp = rounded_oil_temp;
+            shown_oil_psi = rounded_oil_psi;
+            shown_warn_1 = warn_1;
         }
-
-        shown_oil_temp = rounded_oil_temp;
-        shown_oil_psi = rounded_oil_psi;
-        shown_warn_1 = warn_1;
     }
     
 
@@ -882,11 +881,10 @@ void loop()
                 displayFault(display_2, BOTTOM_HALF);
             }
             display_2.display();
+            shown_coolant_temp = rounded_coolant_temp;
+            shown_supply_voltage = rounded_supply_voltage;
+            shown_warn_2 = warn_2;
         }
-
-        shown_coolant_temp = rounded_coolant_temp;
-        shown_supply_voltage = rounded_supply_voltage;
-        shown_warn_2 = warn_2;
     }
     
     // Now we check if the lid is closed, handling it appropriately.
