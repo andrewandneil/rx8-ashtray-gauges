@@ -789,6 +789,7 @@ void loop()
     err2 = getFluidPsi(oil_psi, PRESSURE_SENSOR_200_PSI, OIL_PSI_ANALOG_INPUT_PIN);
     // We still want to process data when the lid is closed, but we don't want to display this on the screen.
     if (lidClosed) {
+        #if ENABLE_WARNING_LEDS
         if (err != ENOERR || err2 != ENOERR) {
             digitalWrite(WARNING_LED_OUTPUT_PIN, HIGH);
             in_alert = true;
@@ -801,6 +802,7 @@ void loop()
                 in_alert = true;
             }
         }
+        #endif
     } else {
         if (err == ENOERR && err2 == ENOERR) {
             uint8_t warn_1 = (oil_temp >= OIL_TEMP_WARNING_CELSIUS) | ((oil_psi <= OIL_PSI_WARNING_LOW || oil_psi >= OIL_PSI_WARNING_HIGH) << 1);
@@ -841,6 +843,7 @@ void loop()
     err2 = getSupplyVoltage(supply_voltage);
     // We still want to process data when the lid is closed, but we don't want to display this on the screen.
     if (lidClosed) {
+        #if ENABLE_WARNING_LEDS
         // Save some processing if we are already in an alert state
         if (!in_alert) {
             if (err != ENOERR || err2 != ENOERR) {
@@ -856,6 +859,7 @@ void loop()
                 }
             }
         }
+        #endif
     } else {
         if (err == ENOERR && err2 == ENOERR) {
             uint8_t warn_2 = (coolant_temp >= COOLANT_TEMP_WARNING_CELSIUS) | ((supply_voltage < BATTERY_VOLTAGE_LOW_WARNING || supply_voltage > BATTERY_VOLTAGE_HIGH_WARNING) << 1);
