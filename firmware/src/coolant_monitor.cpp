@@ -11,6 +11,7 @@
 #include <Adafruit_SSD1306.h>
 #include "coolant_monitor.h"
 #include "FreeSans18pt7bNum.h"
+#include "avr/pgmspace.h"
 #include "core_pins.h"
 #include "Watchdog_t4.h"
 
@@ -724,43 +725,46 @@ void updateSupplyVoltage(Adafruit_SSD1306 &display, float voltage, bool warn)
 }
 
 // Display a small animation at start up
-// The logo width must be a multiple of 8. Typically, 8 bits in an unsigned char
+// The position is based on elapsed time, so the animation takes INTRO_ANIMATION_MS
+// Happens regardless of I2C speed; a faster bus give give more frames
 void displayIntro()
 {
     // The icon to use for the animation
     const Icon icon = Icon::rx8_logo;
 
-    // Compute the size of an unsigned char in bits
-    const uint8_t u_char_bits_size = sizeof(unsigned char) * __CHAR_BIT__;
+    const unsigned char* logo = epd_bitmap_allArray[(uint8_t)icon];
+    const int16_t width = pgm_read_byte(&iconSize[(uint8_t)icon].width);
+    const int16_t height = pgm_read_byte(&iconSize[(uint8_t)icon].height);
+    const int16_t ypos = (display_1.height() - height) / 2;
 
-    // Get a pointer to the logo bitmap array. We will need it to display only some parts of the image
-    const unsigned char* logo_ptr { epd_bitmap_allArray[(uint8_t)icon] };
+    // Set night dimming before first frame
+    processDayLight();
 
-    // Get the logo size in pixels
-    uint8_t width = pgm_read_byte(&iconSize[(uint8_t)icon].width);
-    uint8_t height = pgm_read_byte(&iconSize[(uint8_t)icon].height);
-
-    for (size_t x = u_char_bits_size - 1; x < width; x = x + u_char_bits_size)
-    {
-        display_1.clearDisplay();
-        display_2.clearDisplay();
-
-        for (size_t y = 0; y < height; y++)
-        {
-            display_1.drawBitmap(0, y + (display_1.height() - height) / 2, logo_ptr + y * width / u_char_bits_size  + (width - x - 1) / u_char_bits_size, x + 1, 1 ,1);
-            display_2.drawBitmap(0, y + (display_2.height() - height) / 2, logo_ptr + y * width / u_char_bits_size  + (width - x - 1) / u_char_bits_size, x + 1, 1 ,1);
+    const uint32_t start = millis();
+    float t;
+    do {
+        // Progress through the animation, 0.0 to 1.0
+        t = (float)(millis() - start) / INTRO_ANIMATION_MS;
+        if (t > 1.0f) {
+            t = 1.0f;
         }
 
+        // Ease-out (cubic) fast at the start, slowly into place
+        float eased = 1.0f - (1.0f - t) * (1.0f - t) * (1.0f - t);
+
+        // Slide from fully off-screen on the left to the final position
+        // Pixels outside the screen are skipped
+        int16_t xpos = (int16_t)roundf((eased - 1.0f) * width);
+
+        display_1.clearDisplay();
+        display_2.clearDisplay();
+        display_1.drawBitmap(xpos, ypos, logo, width, height, 1);
+        display_2.drawBitmap(xpos, ypos, logo, width, height, 1);
         display_1.display();
         display_2.display();
+    } while (t < 1.0f);
 
-        // Adjust the delay to have a smooth animation.
-        // As more parts of the image is drawn, the more time it take to transfer it with i2c.
-        delay((width - x) / 3);
-        processDayLight();
-    }
-
-    delay(3000);
+    delay(INTRO_HOLD_MS);
 }
 
 // Configures the Teensy IO pins

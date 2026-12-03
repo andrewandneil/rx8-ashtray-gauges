@@ -56,12 +56,14 @@
 
 // The speed (in Hz) at which the displays refresh the displayed values
 #define DISPLAY_REFRESH_RATE_HZ 10 //5
-
 // Smoothing for displayed readings, between 0.0 and 1.0.
 // 1.0 is no smoothing. Lower is steadier digits but slower to react to real changes
 // At 10Hz, 0.3 settles on a sudden change in about 0.5 seconds.
 // For this to take effect you must set ENABLE_DISPLAY_SMOOTHING to 1
 #define READING_SMOOTHING 0.3
+// Startup animation: how long the logo takes to slide in, then how long it stays, in ms
+#define INTRO_ANIMATION_MS 1200
+#define INTRO_HOLD_MS 3000
 
 // Position of the displayed value relative to the display half. Do not change this.
 #define TEXT_POS_X 30
