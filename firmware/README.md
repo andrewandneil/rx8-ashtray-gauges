@@ -2,7 +2,10 @@
 
 Open this folder using PlatformIO in Visual Studio Code (or VSCodium). Ensure you have the Adafruit GFX Library and Adafruit SSD1306 libraries installed (these should install automatically from the platformio.ini file on first opening).
 
-IMPORTANT: To ensure proper temperature, pressure and battery voltage calculations, you need to measure the exact resistance of `R3`, `R4`, `R8`, `R9`, `R10` and `R11` and add these values to the marked sections in the `coolant_monitor.h` file.
+### IMPORTANT: 
+- To ensure proper **temperature** calculations, you need to measure the exact resistance of `R8`, `R9`, `R10` and `R11` and add these values to the marked sections in the `coolant_monitor.h` file.
+- To ensure proper **pressure** calculations, you need to measure the exact resistance of `R19` and `R20` and add these values to the marked sections in the `coolant_monitor.h` file.
+- To ensure proper **battery voltage** calculations, you need to measure the exact resistance of `R3` and `R4` and add these values to the marked sections in the `coolant_monitor.h` file.
 
 For example, if you measured a resistance of 13.9K on the coolant high side resistor, change the line:
 - `#define COOL_THERMISTOR_RESISTOR_REFERENCE_HIGH 15020.0` to `#define COOL_THERMISTOR_RESISTOR_REFERENCE_HIGH 13900.0`
