@@ -175,6 +175,25 @@ float convertToBar(float pressure)
     return (pressure / 14.5038);
 }
 
+// Convert the noisy floats to rounded for comparison
+// rawXXX: the noisy float to convert to a rounded one
+// Return: a rounded float that can be used for redraw comparisons
+float shownTemp(float rawTemp)
+{
+    return roundf(temperatureUnitIsFahrenheit ? convertToFahrenheit(rawTemp) : rawTemp);
+}
+float shownOilPsi(float rawPsi)
+{
+    if (pressureUnitIsBar) {
+        return roundf(convertToBar(rawPsi) * 100.0f) / 100.0f;
+    }
+    return rawPsi >= 100 ? roundf(rawPsi) : roundf(rawPsi * 10.0f) / 10.0f;
+}
+float shownVolts(float rawVolts)
+{
+    return roundf(rawVolts * 10.0f) / 10.0f;
+}
+
 // Read the coolant/oil thermistor resistor value and convert it to temperature in Celsius
 // using the Steinhart-Hart equation.
 // TC: The variable that will hold the returned temperature value
