@@ -831,6 +831,7 @@ void loop()
             } else {
                 displayFault(display_1, BOTTOM_HALF);
             }
+            display_1.display();
         }
 
         shown_oil_temp = rounded_oil_temp;
@@ -880,6 +881,7 @@ void loop()
             } else {
                 displayFault(display_2, BOTTOM_HALF);
             }
+            display_2.display();
         }
 
         shown_coolant_temp = rounded_coolant_temp;
