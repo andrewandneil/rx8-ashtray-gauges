@@ -414,7 +414,7 @@ void processDayLight()
     }
 }
 
-// Return true if the hall effect sensor detects a magnet (ashtray lid is closed), otherwise false
+// Return true if the hall effect sensor detects a magnet (ashtray lid is open), otherwise false
 // We're using the Teensy's internal pullup resistor, so no need for any fancy analogue checks.
 // We can just read if the pin is high or low depending on the presence of the magnet.
 bool isLidClosed() 
