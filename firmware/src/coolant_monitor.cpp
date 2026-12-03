@@ -61,6 +61,7 @@ bool voltage_warn_high = false;
 
 bool engine_has_run = false;
 uint32_t charging_since_ms = 0;
+uint32_t stopped_since_ms = 0;
 
 // General booleans we can check to see what's going on
 bool temperatureUnitIsFahrenheit = false;
@@ -230,20 +231,39 @@ bool warnBelow(bool active, float value, float on, float hyst)
     return active ? (value < on + hyst) : (value <= on);
 }
 
-void updateEngineStatus(bool voltage_valid, float voltage)
+// Track whether the engine is running for the low oil psi warn.
+// Arms once the volts has been charging for ENGINE_RUNNING_DELAY
+// Disarms once the volts have dipped down AND oil pressure is low for ENGINE_STOPPED_DELAY.
+// That way neither a failing alternator or a loss of oil pressure can hide the warn.
+void updateEngineStatus(bool voltage_valid, float voltage, bool psi_valid, float psi)
 {
-    if (engine_has_run){
+    bool charging = voltage_valid && voltage >= ENGINE_RUNNING_VOLTAGE;
+
+    if (!engine_has_run) {
+        if (charging) {
+            if (charging_since_ms == 0) {
+                charging_since_ms = millis();
+            } else if (millis() - charging_since_ms >= ENGINE_RUNNING_DELAY) {
+                engine_has_run = true;
+                stopped_since_ms = 0;
+            }
+        } else {
+            charging_since_ms = 0;
+        }
         return;
     }
 
-    if (voltage_valid && voltage >= ENGINE_RUNNING_VOLTAGE) {
-        if (charging_since_ms == 0) {
-            charging_since_ms = millis();
-        } else if (millis() - charging_since_ms >= ENGINE_RUNNING_DELAY) {
-            engine_has_run = true;
+    bool stopped = voltage_valid && !charging && psi_valid && psi <= OIL_PSI_WARNING_LOW;
+
+    if (stopped) {
+        if (stopped_since_ms == 0) {
+            stopped_since_ms = millis();
+        } else if (millis() - stopped_since_ms >= ENGINE_STOPPED_DELAY) {
+            engine_has_run = false;
+            charging_since_ms = 0;
         }
     } else {
-        charging_since_ms = 0;
+        stopped_since_ms = 0;
     }
 }
 
@@ -845,6 +865,7 @@ void loop()
 
     bool oil_psi_warn;
     bool voltage_warn;
+    bool oil_psi_valid;
 
     int err;
     int err2;
@@ -876,6 +897,7 @@ void loop()
     }
     #endif
 
+    oil_psi_valid = (err2 == ERR_NONE);
     oil_temp_warn = (err == ERR_NONE) && warnAbove(oil_temp_warn, oil_temp, OIL_TEMP_WARNING_CELSIUS, TEMP_WARNING_HYSTERESIS_CELSIUS);
     oil_psi_warn_high = (err2 == ERR_NONE) && warnAbove(oil_psi_warn_high, oil_psi, OIL_PSI_WARNING_HIGH, OIL_PSI_WARNING_HYSTERESIS);
     oil_psi_warn_low = (err2 == ERR_NONE) && engine_has_run && warnBelow(oil_psi_warn_low, oil_psi, OIL_PSI_WARNING_LOW, OIL_PSI_WARNING_HYSTERESIS);
@@ -942,7 +964,7 @@ void loop()
     #endif
 
     // is the battery voltage high enough to consider the engine running
-    updateEngineStatus(err2 == ERR_NONE, supply_voltage);
+    updateEngineStatus(err2 == ERR_NONE, supply_voltage, oil_psi_valid, oil_psi);
 
     coolant_temp_warn = (err == ERR_NONE) && warnAbove(coolant_temp_warn, coolant_temp, COOLANT_TEMP_WARNING_CELSIUS, TEMP_WARNING_HYSTERESIS_CELSIUS);
     voltage_warn_low = (err2 == ERR_NONE) && warnBelow(voltage_warn_low, supply_voltage, BATTERY_VOLTAGE_LOW_WARNING, VOLTAGE_WARNING_HYSTERESIS);
