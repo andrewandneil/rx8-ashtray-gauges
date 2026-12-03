@@ -115,35 +115,36 @@
  * The reference resistors and the threshold to switch between them are determined by the value below.
  * A hysteresis is used to avoid changing the reference too often.
  */
+// A macro for calculating the parallel resistance of the reference resistor and a second one
+#define PARALLEL_RESISTANCE(a, b) (((a) * (b)) / ((a) + (b)))
 // Values for coolant thermistor's resistors (R11 - High, R10 - Low)
 // For the best results, measure the actual value on your specific board and use high precision %1 resistor or better.
 // Should be between 14800.0 - 15200.0
 // Important: Enter the value as float
-#define COOL_THERMISTOR_RESISTOR_REFERENCE_HIGH 14960.0
-// This is the PARALLEL VALUE of both the above reference resistor and a second one
-// !!IMPORTANT!! Measure the resistance of R11 and R10 and put the two values into this calulator:
-// https://www.allaboutcircuits.com/tools/parallel-resistance-calculator/
-// Then paste the equivalent resistance below.
-// Should be between 890.0 - 990.0
+#define COOL_THERMISTOR_RESISTOR_HIGH 14960.0
+// Should be between 990.0 - 1010.0
 // Important: Enter the value as float
-#define COOL_THERMISTOR_RESISTOR_REFERENCE_LOW 935.59
+#define COOL_THERMISTOR_RESISTOR_LOW 998.0
 
 // Values for oil thermistor's resistors (R9 - High, R8 - Low)
 // For the best results, measure the actual value on your specific board and use high precision %1 resistor or better.
 // Should be between 14800.0 - 15200.0
 // Important: Enter the value as float
-#define OIL_THERMISTOR_RESISTOR_REFERENCE_HIGH 14960.0 //15410.0
-// This is the PARALLEL VALUE of both the above reference resistor and a second one
-// !!IMPORTANT!! Measure the resistance of R9 and R8 and put the two values into this calulator:
-// https://www.allaboutcircuits.com/tools/parallel-resistance-calculator/
-// Then paste the equivalent resistance below.
-// Should be between 890.0 - 990.0
+#define OIL_THERMISTOR_RESISTOR_HIGH 14960.0 //15410.0
+// Should be between 990.0 - 1010.0
 // Important: Enter the value as float
-#define OIL_THERMISTOR_RESISTOR_REFERENCE_LOW 935.59
+#define OIL_THERMISTOR_RESISTOR_LOW 998.0
 
 // The threshold values to toggle between high resistor and low resistor
 #define THERMISTOR_RESISTOR_REFERENCE_LOW_THRESHOLD 55
 #define THERMISTOR_RESISTOR_REFERENCE_HIGH_THRESHOLD 50
+
+// Calculated thermistor resistance values for LOW and HIGH resistors.
+// Do not edit.
+#define COOL_THERMISTOR_RESISTOR_REFERENCE_HIGH COOL_THERMISTOR_RESISTOR_HIGH
+#define COOL_THERMISTOR_RESISTOR_REFERENCE_LOW PARALLEL_RESISTANCE(COOL_THERMISTOR_RESISTOR_HIGH, COOL_THERMISTOR_RESISTOR_LOW)
+#define OIL_THERMISTOR_RESISTOR_REFERENCE_HIGH OIL_THERMISTOR_RESISTOR_HIGH
+#define OIL_THERMISTOR_RESISTOR_REFERENCE_LOW PARALLEL_RESISTANCE(OIL_THERMISTOR_RESISTOR_HIGH, OIL_THERMISTOR_RESISTOR_LOW)
 
 // Values for oil pressure sensor's resistors (R19 - Top, R20 - Bottom)
 // For the best results measure the actual value on your specific board and use high precision %1 resistor or better.
