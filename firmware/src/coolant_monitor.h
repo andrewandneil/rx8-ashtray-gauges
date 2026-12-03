@@ -202,10 +202,10 @@
 #define MAX_ANALOGUE_VOLTAGE 3.3
 
 // ERROR Codes, DO NOT CHANGE
-#define ENOERR 0
-#define ERANGE 1
-#define EDIVZERO 2
-#define EINVALID 3
+#define ERR_NONE 0
+#define ERR_RANGE 1
+#define ERR_DIVZERO 2
+#define ERR_INVALID 3
 
 // Guards
 #if OIL_PRESSURE_SENSOR_IN_USE == PRESSURE_SENSOR_2131_100

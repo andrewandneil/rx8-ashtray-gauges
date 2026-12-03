@@ -206,7 +206,7 @@ float shownVolts(float rawVolts)
 // using the Steinhart-Hart equation.
 // TC: The variable that will hold the returned temperature value
 // pinRead: The pin we are reading our analogue voltage from
-// Return: ENOERR if the conversion succeeded and the value has been placed in the TC parameter, otherwise the error code
+// Return: ERR_NONE if the conversion succeeded and the value has been placed in the TC parameter, otherwise the error code
 // Note: The function also manages the pull-down resistor set related to the sensor
 int getFluidTempCelsius(float &TC, uint8_t pinRead)
 {
@@ -236,12 +236,12 @@ int getFluidTempCelsius(float &TC, uint8_t pinRead)
 
     // Avoid dividing by zero
     if (analogueValue == 0) {
-        return EDIVZERO;
+        return ERR_DIVZERO;
     }
 
     // Discard any values that do not make sense
     if (analogueValue < 0) {
-        return ERANGE;
+        return ERR_RANGE;
     }
 
     // Use the correct pull down resistor reference value according to the actual configured value
@@ -260,7 +260,7 @@ int getFluidTempCelsius(float &TC, uint8_t pinRead)
 
     // Ensure the temperature is between the sensor range: 233.15K to 425.15K (-40C to 150C)
     if (TK < 233.15 || TK > 423.15) {
-        return ERANGE;
+        return ERR_RANGE;
     }
 
     // Convert the temperature from Kelvin to Celsius
@@ -282,7 +282,7 @@ int getFluidTempCelsius(float &TC, uint8_t pinRead)
             setThermistorHighReferenceCoolant(true);
     }
     
-    return ENOERR;
+    return ERR_NONE;
 }
 
 // Get the Coolant/Oil pressure in PSIG.
@@ -290,7 +290,7 @@ int getFluidTempCelsius(float &TC, uint8_t pinRead)
 // psi: The variable that will hold the returned PSI value
 // sensorType: The type of pressure sensor used for the fluid
 // pinRead: The pin we are reading our analogue voltage from
-// Return: ENOERR if the conversion succeeded and the value has been placed in the psi
+// Return: ERR_NONE if the conversion succeeded and the value has been placed in the psi
 //         parameter, otherwise the error code
 int getFluidPsi(float &psi, int sensorType, uint8_t pinRead)
 {
@@ -311,7 +311,7 @@ int getFluidPsi(float &psi, int sensorType, uint8_t pinRead)
     // Our range is 0.5 to 4.5, however, most sensors can run a little bit out of their rating
     // so we allow a slightly lower and higher min and max voltage here.
     if (volts < 0.4 || volts > 4.6) {
-        return ERANGE;
+        return ERR_RANGE;
     }
 
     switch (sensorType) {
@@ -350,19 +350,19 @@ int getFluidPsi(float &psi, int sensorType, uint8_t pinRead)
             break;
         default:
             // sensorType is invalid so return an error
-            return EINVALID;
+            return ERR_INVALID;
     }
 
     if (psi < 0)
         psi = 0;
 
-    return ENOERR;
+    return ERR_NONE;
 }
 
 // Read the supply voltage before the DC-DC converter
 // It should be between 11.5 and 14.5
 // voltage: The variable that will hold the returned voltage value
-// Return: ENOERR if the conversion succeeded and the value has been placed in the voltage
+// Return: ERR_NONE if the conversion succeeded and the value has been placed in the voltage
 //         parameter, otherwise the error code
 int getSupplyVoltage(float &voltage)
 {
@@ -378,10 +378,10 @@ int getSupplyVoltage(float &voltage)
 
     // We can't be alive and have a supply voltage below 7V at the same time
     if (supply_voltage < 7)
-        return ERANGE;
+        return ERR_RANGE;
     
     voltage = supply_voltage;
-    return ENOERR;
+    return ERR_NONE;
 }
 
 // Return true if the illumination (parking lights) are turned off, otherwise false
@@ -808,7 +808,7 @@ void loop()
     // We still want to process data when the lid is closed, but we don't want to display this on the screen.
     if (lidClosed) {
         #if ENABLE_WARNING_LEDS
-        if (err != ENOERR || err2 != ENOERR) {
+        if (err != ERR_NONE || err2 != ERR_NONE) {
             digitalWrite(WARNING_LED_OUTPUT_PIN, HIGH);
             in_alert = true;
         } else {
@@ -822,7 +822,7 @@ void loop()
         }
         #endif
     } else {
-        if (err == ENOERR && err2 == ENOERR) {
+        if (err == ERR_NONE && err2 == ERR_NONE) {
             uint8_t warn_1 = (oil_temp >= OIL_TEMP_WARNING_CELSIUS) | ((oil_psi <= OIL_PSI_WARNING_LOW || oil_psi >= OIL_PSI_WARNING_HIGH) << 1);
             rounded_oil_temp = shownTemp(oil_temp);
             rounded_oil_psi = shownOilPsi(oil_psi);
@@ -836,10 +836,10 @@ void loop()
                 shown_oil_psi = rounded_oil_psi;
                 shown_warn_1 = warn_1;
             }
-        } else if (err != ENOERR) {
+        } else if (err != ERR_NONE) {
             display_1.clearDisplay();
             displayFault(display_1, TOP_HALF);
-            if (err2 != ENOERR) {
+            if (err2 != ERR_NONE) {
                 displayFault(display_1, BOTTOM_HALF);
             } else {
                 updateOilPsi(display_1, oil_psi);
@@ -864,7 +864,7 @@ void loop()
         #if ENABLE_WARNING_LEDS
         // Save some processing if we are already in an alert state
         if (!in_alert) {
-            if (err != ENOERR || err2 != ENOERR) {
+            if (err != ERR_NONE || err2 != ERR_NONE) {
                 digitalWrite(WARNING_LED_OUTPUT_PIN, HIGH);
                 in_alert = true;
             } else {
@@ -879,7 +879,7 @@ void loop()
         }
         #endif
     } else {
-        if (err == ENOERR && err2 == ENOERR) {
+        if (err == ERR_NONE && err2 == ERR_NONE) {
             uint8_t warn_2 = (coolant_temp >= COOLANT_TEMP_WARNING_CELSIUS) | ((supply_voltage < BATTERY_VOLTAGE_LOW_WARNING || supply_voltage > BATTERY_VOLTAGE_HIGH_WARNING) << 1);
             rounded_coolant_temp = shownTemp(coolant_temp);
             rounded_supply_voltage = shownVolts(supply_voltage);
@@ -893,10 +893,10 @@ void loop()
                 shown_supply_voltage = rounded_supply_voltage;
                 shown_warn_2 = warn_2;
             }
-        } else if (err != ENOERR) {
+        } else if (err != ERR_NONE) {
             display_2.clearDisplay();
             displayFault(display_2, TOP_HALF);
-            if (err2 != ENOERR) {
+            if (err2 != ERR_NONE) {
                 displayFault(display_2, BOTTOM_HALF);
             } else {
                 updateSupplyVoltage(display_2, supply_voltage);
